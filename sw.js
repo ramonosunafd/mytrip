@@ -1,6 +1,6 @@
 /* Offline helper. Network first for this site's own files (so edits show up), cache as the fallback.
    Map tiles and the map library are cached as you browse, so places you have already looked at work offline. */
-const CACHE = 'trip-v1';
+const CACHE = 'trip-v2';
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', 'index.html', 'trip.js']).catch(() => {})).then(() => self.skipWaiting()));
 });

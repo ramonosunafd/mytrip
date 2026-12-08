@@ -319,7 +319,7 @@ function renderHeader(){
   const seen=new Set(), items=[];
   T.stops.forEach(s=>{ if(s.map===false||seen.has(s.name)) return; seen.add(s.name); items.push(`<span><i style="background:${s.color}"></i>${esc(s.name)}<span class="nat">${esc(s.native||'')}</span></span>`); });
   $('#legend').innerHTML=items.join('');
-  $('#foot').innerHTML=`Built from the trip plan (${esc(T.built)}). Pin positions © OpenStreetMap contributors. Saved for offline use after the first visit. Booking numbers stay locked until you unlock them.`;
+  $('#foot').innerHTML=`Built from the trip plan (${esc(T.built)}). Map © OpenStreetMap contributors. Saved for offline use after the first visit. Booking numbers stay locked until you unlock them.`;
   renderLockBtn(); tick();
 }
 function renderLockBtn(){ $('#lockbtn').innerHTML=state.secrets?'🔓 Lock':'🔒 Unlock details'; }
@@ -342,7 +342,7 @@ function initMap(){
   const box=$('#map');
   if(!window.L){box.innerHTML='<div class="nomap"><b>The map needs an internet connection.</b><br>The stop list and the day pages still work offline.</div>';return;}
   map=L.map(box,{scrollWheelZoom:false}).setView([36,134],5);
-  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:18,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'© OpenStreetMap contributors'}).addTo(map);
   const pts=T.stops.filter(s=>s.map!==false);
   pts.forEach(s=>{
     const icon=L.divIcon({className:'pin '+s.id,html:`<span class="dot" style="background:${s.color}"></span><span class="lab">${esc(s.name)}${s.sub?`<small>${esc(s.sub)}</small>`:''}</span>`,iconSize:[0,0]});
