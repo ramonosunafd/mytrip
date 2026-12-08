@@ -1,603 +1,605 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
-<title>Japan &amp; Korea — Trip Itinerary</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Source+Sans+3:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0F1A1F">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Japan Korea">
+<link rel="apple-touch-icon" href="icon-180.png">
+<title>Japan &amp; Korea, Winter 2026</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <style>
-  :root{
-    --ink:#1E2A44;
-    --ink-soft:#3C4A66;
-    --paper:#F5F3EE;
-    --card:#FFFFFF;
-    --gold:#B8842E;
-    --gold-soft:#F3E6CC;
-    --teal:#2C6E68;
-    --teal-soft:#DCEBE8;
-    --line:#D8D3C8;
-    --radius:18px;
-  }
-  *{box-sizing:border-box;}
-  html,body{margin:0;padding:0;}
-  body{
-    background:var(--paper);
-    color:var(--ink);
-    font-family:'Source Sans 3', system-ui, -apple-system, sans-serif;
-    font-size:19px;
-    line-height:1.55;
-    -webkit-font-smoothing:antialiased;
-    min-height:100vh;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    padding:20px 14px 40px;
-  }
-  .app{width:100%;max-width:640px;}
-
-  header.top{
-    text-align:center;
-    margin-bottom:18px;
-  }
-  header.top h1{
-    font-family:'Space Grotesk', sans-serif;
-    font-weight:700;
-    font-size:30px;
-    margin:0 0 4px;
-    letter-spacing:-0.01em;
-  }
-  header.top .range{
-    font-family:'JetBrains Mono', monospace;
-    font-size:15px;
-    color:var(--ink-soft);
-    letter-spacing:0.02em;
-  }
-
-  .progress{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin:16px 0 20px;
-  }
-  .progress .track{
-    flex:1;
-    height:8px;
-    background:var(--line);
-    border-radius:6px;
-    overflow:hidden;
-  }
-  .progress .fill{
-    height:100%;
-    background:var(--gold);
-    border-radius:6px;
-    transition:width .25s ease;
-  }
-  .progress .label{
-    font-family:'JetBrains Mono', monospace;
-    font-size:15px;
-    font-weight:700;
-    color:var(--ink-soft);
-    white-space:nowrap;
-  }
-
-  /* Ticket-stub card */
-  .ticket{
-    display:flex;
-    background:var(--card);
-    border-radius:var(--radius);
-    box-shadow:0 2px 4px rgba(30,42,68,0.06), 0 8px 24px rgba(30,42,68,0.08);
-    overflow:hidden;
-    position:relative;
-  }
-  .stub{
-    background:var(--ink);
-    color:#fff;
-    padding:26px 18px;
-    width:150px;
-    flex-shrink:0;
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    justify-content:center;
-    text-align:center;
-    position:relative;
-  }
-  .stub .daynum-label{
-    font-family:'JetBrains Mono', monospace;
-    font-size:13px;
-    letter-spacing:0.14em;
-    text-transform:uppercase;
-    color:#C9D2E0;
-    margin-bottom:6px;
-  }
-  .stub .daynum{
-    font-family:'Space Grotesk', sans-serif;
-    font-weight:700;
-    font-size:56px;
-    line-height:1;
-  }
-  .stub .weekday{
-    font-family:'Source Sans 3', sans-serif;
-    font-weight:600;
-    font-size:17px;
-    margin-top:10px;
-  }
-  .stub .datestr{
-    font-family:'JetBrains Mono', monospace;
-    font-size:14px;
-    color:#C9D2E0;
-    margin-top:2px;
-  }
-  .stub .today-badge{
-    margin-top:14px;
-    background:var(--gold);
-    color:#26170a;
-    font-family:'JetBrains Mono', monospace;
-    font-weight:700;
-    font-size:12px;
-    letter-spacing:0.08em;
-    padding:4px 10px;
-    border-radius:20px;
-    text-transform:uppercase;
-  }
-
-  .perforation{
-    width:0;
-    border-left:2px dashed var(--line);
-    position:relative;
-    flex-shrink:0;
-  }
-  .perforation::before, .perforation::after{
-    content:"";
-    position:absolute;
-    width:20px;
-    height:20px;
-    background:var(--paper);
-    border-radius:50%;
-    left:-11px;
-  }
-  .perforation::before{ top:-10px; }
-  .perforation::after{ bottom:-10px; }
-
-  .content{
-    flex:1;
-    padding:24px 22px 26px;
-    min-width:0;
-  }
-  .content .city{
-    font-family:'Space Grotesk', sans-serif;
-    font-weight:700;
-    font-size:26px;
-    color:var(--ink);
-    margin:0 0 10px;
-  }
-  .tags{
-    display:flex;
-    flex-wrap:wrap;
-    gap:8px;
-    margin-bottom:16px;
-  }
-  .tag{
-    font-family:'JetBrains Mono', monospace;
-    font-size:14px;
-    font-weight:700;
-    padding:5px 11px;
-    border-radius:8px;
-    display:inline-flex;
-    align-items:center;
-    gap:6px;
-  }
-  .tag.transit{ background:var(--teal-soft); color:var(--teal); }
-  .tag.checkin{ background:var(--gold-soft); color:var(--gold); }
-
-  .block{
-    margin-top:18px;
-  }
-  .block-label{
-    font-family:'JetBrains Mono', monospace;
-    font-size:13px;
-    letter-spacing:0.12em;
-    text-transform:uppercase;
-    color:var(--ink-soft);
-    margin-bottom:8px;
-    font-weight:700;
-  }
-  .hotel-box{
-    background:var(--gold-soft);
-    border-radius:12px;
-    padding:14px 16px;
-    font-size:18px;
-    color:#5C4212;
-    line-height:1.5;
-    word-break:break-word;
-  }
-  ul.activities{
-    margin:0;
-    padding:0;
-    list-style:none;
-  }
-  ul.activities li{
-    position:relative;
-    padding-left:22px;
-    margin-bottom:11px;
-    font-size:19px;
-    line-height:1.5;
-    color:var(--ink);
-  }
-  ul.activities li::before{
-    content:"";
-    position:absolute;
-    left:0;
-    top:9px;
-    width:8px;
-    height:8px;
-    border-radius:50%;
-    background:var(--teal);
-  }
-
-  .meals{
-    display:flex;
-    gap:12px;
-    flex-wrap:wrap;
-  }
-  .meal-box{
-    flex:1 1 150px;
-    background:#EEF0F5;
-    border-radius:12px;
-    padding:13px 15px;
-  }
-  .meal-label{
-    font-family:'JetBrains Mono', monospace;
-    font-size:12px;
-    letter-spacing:0.1em;
-    text-transform:uppercase;
-    color:var(--teal);
-    font-weight:700;
-    margin-bottom:5px;
-  }
-  .meal-text{
-    font-size:18px;
-    line-height:1.45;
-    color:var(--ink);
-  }
-
-  /* Nav controls */
-  .nav{
-    display:flex;
-    align-items:center;
-    gap:10px;
-    margin-top:22px;
-  }
-  .nav button{
-    font-family:'Space Grotesk', sans-serif;
-    font-weight:700;
-    font-size:18px;
-    border:none;
-    border-radius:14px;
-    padding:16px 14px;
-    cursor:pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .nav .arrow{
-    background:var(--card);
-    color:var(--ink);
-    box-shadow:0 2px 4px rgba(30,42,68,0.06), 0 6px 16px rgba(30,42,68,0.08);
-    flex:0 0 auto;
-    width:64px;
-  }
-  .nav .arrow:disabled{
-    opacity:0.35;
-    cursor:default;
-  }
-  .nav .today-btn{
-    flex:1;
-    background:var(--ink);
-    color:#fff;
-    letter-spacing:0.02em;
-  }
-  .nav .today-btn.on-today{
-    background:var(--gold);
-    color:#26170a;
-  }
-
-  footer.hint{
-    text-align:center;
-    margin-top:22px;
-    font-size:14px;
-    color:var(--ink-soft);
-    font-family:'JetBrains Mono', monospace;
-  }
-
-  @media (max-width:420px){
-    .stub{width:118px;padding:22px 12px;}
-    .stub .daynum{font-size:44px;}
-    .content{padding:20px 16px 22px;}
-    .content .city{font-size:23px;}
-    body{font-size:18px;}
-  }
+:root{--bg:#E9EFED;--ink:#14232A;--mut:#5A6B70;--card:#F7F9F8;--line:#D3DCD9;--ok:#1F7A4D;--warn:#B45F06;--info:#2B5FA8}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;font-size:17px;line-height:1.45;padding-bottom:env(safe-area-inset-bottom)}
+body.lock{overflow:hidden}
+.wrap{max-width:1120px;margin:0 auto;padding:0 16px}
+h1,h2,h3,.serif{font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;font-weight:700;letter-spacing:-.01em}
+button{font-family:inherit;color:inherit}
+a{color:var(--info)}
+.hdr{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-start;padding-top:calc(18px + env(safe-area-inset-top));padding-bottom:12px}
+h1{font-size:clamp(30px,7vw,48px);line-height:1.05;margin:0}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:15px;color:var(--mut);margin-top:10px}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+.legend .nat{margin-left:4px;opacity:.8}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-size:15px;font-weight:600;display:flex;flex-direction:column;justify-content:center;line-height:1.2}
+.pill small{font-weight:500;color:var(--mut);font-size:12.5px}
+button.pill{cursor:pointer;flex-direction:row;align-items:center;gap:6px}
+nav.tabbar{position:sticky;top:0;z-index:30;background:var(--bg);border-bottom:1px solid var(--line)}
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;padding:14px 16px;font-size:17px;font-weight:600;color:var(--mut);cursor:pointer;white-space:nowrap}
+.tabs button.on{color:var(--ink);border-color:var(--ink)}
+.panel{display:none;padding:20px 0 48px}
+.panel.on{display:block}
+.ph{font-size:30px;margin:0 0 4px}
+.sub{color:var(--mut);margin:0 0 18px}
+/* map tab */
+.mapgrid{display:grid;gap:16px}
+@media(min-width:900px){.mapgrid{grid-template-columns:1.5fr 1fr}}
+.mapbox{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:12px;scrollbar-width:none}
+.chipb{border:1px solid var(--line);background:#fff;border-radius:999px;padding:9px 16px;font-size:16px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chipb.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+#map{height:min(56vh,470px);min-height:300px;background:#cfe0e6}
+.nomap{padding:30px 20px;color:var(--mut);text-align:center}
+.pin{position:relative}
+.pin .dot{position:absolute;left:-9px;top:-9px;width:18px;height:18px;border-radius:50%;border:3px solid #fff;box-shadow:0 1px 4px #0006}
+.pin.active .dot{width:24px;height:24px;left:-12px;top:-12px;box-shadow:0 0 0 4px #14232A55,0 1px 4px #0006}
+.pin .lab{position:absolute;left:14px;top:-12px;white-space:nowrap;font-weight:700;font-size:14px;color:#14232A;text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff}
+.pin .lab small{display:block;font-weight:500;font-size:12px;color:#445}
+.zfar .pin.tokyo2 .lab{display:none}
+.play{display:flex;gap:14px;align-items:center;padding:12px}
+.play .sl{flex:1;min-width:0}
+.play input[type=range]{width:100%}
+.slab{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}
+.side{display:grid;gap:12px;align-content:start}
+.daycard{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c,#14232A);border-radius:16px;padding:16px 18px}
+.big{display:flex;align-items:flex-end;gap:12px}
+.big .num{font-family:"Iowan Old Style",Georgia,serif;font-weight:700;font-size:64px;line-height:.9}
+.big .wd{font-weight:600;font-size:15px;line-height:1.25}
+.city{font-weight:700;margin-top:10px;color:var(--c,#14232A)}
+.city .nat{margin-right:4px}
+.daycard h3{font-size:24px;line-height:1.2;margin:4px 0 6px}
+.daycard p{margin:0 0 12px;color:var(--mut);font-size:16px}
+.dark{background:var(--ink);color:#fff;border:0;border-radius:10px;padding:12px 18px;font-size:17px;font-weight:600;cursor:pointer}
+.stopcard{display:flex;gap:12px;align-items:center;text-align:left;width:100%;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;cursor:pointer}
+.stopcard.on{border-color:var(--ink);box-shadow:0 0 0 1px var(--ink)}
+.stopcard i{width:14px;height:14px;border-radius:50%;flex:none}
+.stopcard .m{flex:1;min-width:0}
+.stopcard .m small,.stopcard .r{color:var(--mut);font-size:14px}
+.stopcard .r{text-align:right;flex:none}
+.stopcard .nat{color:var(--mut);margin-left:4px}
+.stoplist{display:grid;gap:8px}
+/* calendar */
+.mh{font-size:26px;margin:22px 0 8px}
+.dows,.cg{display:grid;grid-template-columns:repeat(7,1fr);gap:8px}
+.dows{font-size:14px;color:var(--mut);margin:0 2px 6px}
+.cell{position:relative;min-height:112px;text-align:left;background:var(--card);background:color-mix(in srgb,var(--c) 9%,#fff);border:1px solid var(--line);border-left:5px solid var(--c,var(--line));border-radius:10px;padding:8px 10px;cursor:pointer;display:flex;flex-direction:column;gap:4px}
+.cell b{font-family:"Iowan Old Style",Georgia,serif;font-size:24px;line-height:1}
+.cell .dw{display:none}
+.cell .ct{font-size:14px;line-height:1.25}
+.cell .bd{position:absolute;right:8px;bottom:8px;border:1.5px dashed var(--mut);border-radius:999px;font-size:13px;min-width:22px;text-align:center;color:var(--mut)}
+.cell.off{background:transparent;border:1px dashed var(--line);color:#9AA9AC;cursor:default;min-height:84px}
+.cell.blank{visibility:hidden}
+.cell.today{outline:3px solid var(--ink)}
+.note{color:var(--mut);font-size:15px;margin-top:16px}
+@media(max-width:700px){
+ .dows{display:none}.cg{grid-template-columns:1fr}.cell.off,.cell.blank{display:none}
+ .cell{flex-direction:row;align-items:center;min-height:0;gap:12px;padding:12px}
+ .cell .dw{display:inline;width:38px;color:var(--mut);font-size:15px}
+ .cell .ct{flex:1;font-size:16px}.cell .bd{position:static}.cell b{width:30px}
+}
+/* stays */
+.staygrid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(290px,1fr))}
+.stay{background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);border-radius:14px;padding:16px}
+.stay h3{margin:0 0 2px;font-size:22px}
+.stay .meta{color:var(--mut);font-size:15px;margin-bottom:8px}
+.stay .addr{margin:0 0 10px}
+.btn{display:inline-block;border-radius:10px;padding:10px 14px;font-weight:600;text-decoration:none;font-size:16px}
+.btn.blue{background:#1a73e8;color:#fff}
+.datechips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.datechip{border:1px solid var(--line);background:#fff;border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
+/* rows */
+.sec{font-size:24px;margin:26px 0 10px}
+.rows{display:grid;gap:10px}
+.row{display:flex;gap:14px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px}
+.dlink{background:none;border:0;padding:0;font-weight:700;text-decoration:underline;cursor:pointer;width:86px;flex:none;text-align:left;font-size:16px;line-height:1.3}
+.rb{flex:1;min-width:0}
+.rt{font-size:19px;line-height:1.25}
+.rd{color:var(--mut);font-size:15px;margin-top:2px}
+.st{display:inline-block;border-radius:999px;padding:3px 11px;font-size:13px;font-weight:700;border:1px solid;white-space:nowrap;align-self:flex-start}
+.st.ok{color:var(--ok);border-color:var(--ok);background:#fff}
+.st.warn{color:var(--warn);border-color:var(--warn);border-style:dashed;background:#fff}
+.st.info{color:var(--info);border-color:var(--info);background:#fff}
+.st.muted{color:var(--mut);border-color:var(--line);background:#fff}
+.chip{display:inline-flex;gap:6px;align-items:center;margin:8px 8px 0 0;border-radius:999px;padding:5px 12px;font-size:14px;border:1px dashed var(--mut);background:#fff;color:var(--mut)}
+button.chip{cursor:pointer}
+.chip.open{border-style:solid;border-color:var(--ok);color:var(--ink);text-decoration:none}
+.chip .k{color:var(--mut)}
+@media(max-width:560px){.row{flex-wrap:wrap}.dlink{width:auto}.row>.st{margin-left:auto}}
+/* todo */
+.todogrid{display:grid;gap:22px}
+@media(min-width:800px){.todogrid{grid-template-columns:1fr 1fr}}
+.todo{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tick{width:30px;height:30px;border-radius:50%;border:2px dashed var(--mut);background:#fff;flex:none;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px;color:#fff;padding:0}
+.todo.done .tick{background:var(--ok);border:2px solid var(--ok)}
+.todo.auto .tick{cursor:default}
+.todo .tt{font-weight:600}
+.todo .td{color:var(--mut);font-size:15px}
+.todo.done .tt{font-weight:500}
+.todo .datechip{margin-top:8px}
+/* drawer */
+#scrim{position:fixed;inset:0;background:#0F1A1F88;opacity:0;pointer-events:none;transition:opacity .2s;z-index:50}
+#scrim.on{opacity:1;pointer-events:auto}
+#drawer{position:fixed;top:0;right:0;bottom:0;width:min(560px,100%);background:#F7F9F8;z-index:60;transform:translateX(102%);transition:transform .25s;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(14px + env(safe-area-inset-top)) 18px calc(40px + env(safe-area-inset-bottom))}
+#drawer.open{transform:none}
+.dtop{display:flex;justify-content:space-between;margin-bottom:10px}
+.rnd{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:20px;cursor:pointer}
+.dtop .l{display:flex;gap:8px}
+.dhead{display:flex;align-items:flex-end;gap:12px}
+.dhead .num{font-family:"Iowan Old Style",Georgia,serif;font-weight:700;font-size:72px;line-height:.9}
+.dhead .wd{font-weight:600;line-height:1.25}
+.dcity{margin:10px 0 0;font-weight:700}
+.dcity .mv{font-weight:500;color:var(--mut);margin-left:8px;font-size:15px}
+.dtitle{font-size:30px;line-height:1.15;margin:6px 0 14px}
+.staybox{display:flex;flex-direction:column;gap:8px;align-items:flex-start;background:#E4E9F3;border-left:5px solid var(--c);border-radius:12px;padding:12px 14px}
+.staybox .sbn{font-weight:700;font-size:18px}
+.staybox .sbd{font-size:15px;color:#33425A}
+.sleepline{color:var(--mut);font-size:15px}
+.dsec{margin-top:22px}
+.dsec h4{margin:0 0 8px;font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut)}
+.tl{list-style:none;margin:0;padding:0 0 0 4px;border-left:2px solid var(--line);margin-left:8px}
+.tl li{position:relative;padding:0 0 14px 20px}
+.tl li::before{content:"";position:absolute;left:-8px;top:7px;width:12px;height:12px;border-radius:50%;background:#fff;border:2px solid var(--ink)}
+.tl li.leg::before{background:var(--ink)}
+.tl .t{font-weight:700}
+.tl .s{color:var(--mut);font-size:15px}
+.meals{display:grid;gap:10px}
+.meal{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.meal .ml{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);font-weight:700}
+.meal .mt{margin:2px 0 6px}
+.meal .maps{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.mlink{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:1px solid #c5d8fc;background:#e8f0fe;color:#174ea6;border-radius:999px;padding:6px 12px;font-size:14px;text-decoration:none;font-weight:600}
+.noteb{background:#FFF8EC;border:1px solid #F3DEB6;border-radius:12px;padding:12px 14px;color:#6A4A0A}
+.tkt{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:8px}
+.tkt .tn{font-weight:700}
+.tkt .ts{color:var(--mut);font-size:15px}
+.foot{color:var(--mut);font-size:13.5px;margin:30px 0 0}
+/* modal */
+#modal{position:fixed;inset:0;background:#0F1A1F99;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px}
+#modal[hidden]{display:none}
+.mbox{background:#F7F9F8;border-radius:18px;padding:22px;max-width:440px;width:100%}
+.mbox h2{margin:0 0 8px;font-size:26px}
+.mbox p{margin:0 0 12px}
+.mbox input[type=password],.mbox input[type=text]{width:100%;padding:12px;font-size:18px;border:1px solid var(--line);border-radius:10px;margin-top:4px}
+.mbox .chk{display:flex;gap:10px;align-items:center;margin:12px 0 4px;font-weight:600}
+.mbox .chk input{width:22px;height:22px}
+.mbox .small{font-size:14px;color:var(--mut)}
+.err{color:#B3261E;font-weight:600;min-height:1.2em}
+.mact{display:flex;gap:10px;justify-content:flex-end;margin-top:10px}
+.mact button{border-radius:10px;padding:12px 18px;font-size:17px;font-weight:600;border:1px solid var(--line);background:#fff;cursor:pointer}
+.mact .primary{background:var(--ink);color:#fff;border-color:var(--ink)}
 </style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 </head>
 <body>
-<div class="app">
-
-  <header class="top">
-    <h1>Japan &amp; Korea</h1>
-    <div class="range">DEC 22, 2026 &nbsp;→&nbsp; JAN 18, 2027</div>
-  </header>
-
-  <div class="progress">
-    <span class="label" id="progressLabel">DAY 1/28</span>
-    <div class="track"><div class="fill" id="progressFill"></div></div>
+<header class="wrap hdr">
+  <div>
+    <h1 class="serif" id="ttl"></h1>
+    <div class="legend" id="legend"></div>
   </div>
-
-  <div class="ticket">
-    <div class="stub">
-      <div class="daynum-label">Day</div>
-      <div class="daynum" id="stubDayNum">1</div>
-      <div class="weekday" id="stubWeekday">Tuesday</div>
-      <div class="datestr" id="stubDate">Dec 22</div>
-      <div class="today-badge" id="todayBadge" style="display:none;">Today</div>
-    </div>
-    <div class="perforation"></div>
-    <div class="content">
-      <div class="city" id="cityName">LAX / El Segundo</div>
-      <div class="tags" id="tagRow"></div>
-
-      <div class="block" id="hotelBlock" style="display:none;">
-        <div class="block-label">Accommodation</div>
-        <div class="hotel-box" id="hotelText"></div>
-      </div>
-
-      <div class="block">
-        <div class="block-label">Today's Plan</div>
-        <ul class="activities" id="activityList"></ul>
-      </div>
-
-      <div class="block" id="mealsBlock">
-        <div class="block-label">Meals</div>
-        <div class="meals">
-          <div class="meal-box">
-            <div class="meal-label">Lunch</div>
-            <div class="meal-text" id="lunchText"></div>
-          </div>
-          <div class="meal-box">
-            <div class="meal-label">Dinner</div>
-            <div class="meal-text" id="dinnerText"></div>
-          </div>
+  <div class="pills">
+    <div class="pill" id="clock"></div>
+    <div class="pill" id="status"></div>
+    <button class="pill" id="lockbtn"></button>
+  </div>
+</header>
+<nav class="tabbar"><div class="wrap tabs" id="tabs">
+  <button data-tab="map" class="on">Map</button>
+  <button data-tab="calendar">Calendar</button>
+  <button data-tab="stays">Stays</button>
+  <button data-tab="transport">Transport</button>
+  <button data-tab="todo">To-do</button>
+</div></nav>
+<main class="wrap">
+  <section id="tab-map" class="panel on">
+    <div class="mapgrid">
+      <div class="mapbox">
+        <div class="chips" id="chips"></div>
+        <div id="map"></div>
+        <div class="play">
+          <button class="chipb" id="play">▶ Play the trip</button>
+          <div class="sl"><input id="slider" type="range" min="0" max="27" value="0" aria-label="Trip day"><div class="slab"><span id="s0"></span><span id="s1"></span><span id="s2"></span></div></div>
         </div>
       </div>
+      <div class="side"><div id="daycard"></div><div class="stoplist" id="stoplist"></div></div>
     </div>
+  </section>
+  <section id="tab-calendar" class="panel"></section>
+  <section id="tab-stays" class="panel"></section>
+  <section id="tab-transport" class="panel"></section>
+  <section id="tab-todo" class="panel"></section>
+  <p class="foot" id="foot"></p>
+  <noscript><p>This page needs JavaScript.</p></noscript>
+</main>
+<div id="scrim" data-close="1"></div>
+<aside id="drawer" aria-hidden="true"></aside>
+<div id="modal" hidden>
+  <div class="mbox" role="dialog" aria-modal="true" aria-labelledby="mh">
+    <h2 id="mh">Unlock details</h2>
+    <p>Booking and confirmation numbers are stored encrypted. Type your passphrase to show them on this screen.</p>
+    <label>Passphrase<input id="pass" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false"></label>
+    <label class="chk"><input id="keep" type="checkbox"> Keep unlocked on this device</label>
+    <p class="small">Off by default. When on, a key (never the text itself) stays in this browser until you tap Lock.</p>
+    <p class="err" id="merr"></p>
+    <div class="mact"><button id="mcancel" type="button">Cancel</button><button id="mgo" type="button" class="primary">Unlock</button></div>
   </div>
-
-  <div class="nav">
-    <button class="arrow" id="prevBtn" aria-label="Previous day">←</button>
-    <button class="today-btn" id="todayBtn">Jump to Today</button>
-    <button class="arrow" id="nextBtn" aria-label="Next day">→</button>
-  </div>
-
-  <footer class="hint">Swipe not needed — use the arrows above</footer>
 </div>
-
+<script src="trip.js"></script>
 <script>
-/* ---------- Trip data ---------- */
-const TRIP = [
-  {d:"2026-12-22", sleep:"LAX / El Segundo", hotel:"Hampton Inn & Suites LAX El Segundo", transit:{type:"Flight",time:"17:05"},
-    act:["Check in to hotel, El Segundo"],
-    lunch:"AMEX DEN", dinner:"Jame Enoteca"},
-  {d:"2026-12-23", sleep:"In flight to Tokyo", hotel:null, transit:{type:"Flight",time:"9:40"},
-    act:["Check in at LAX", "Overnight flight to Tokyo"],
-    lunch:"Airplane", dinner:"Airplane"},
-  {d:"2026-12-24", sleep:"Tokyo / Shinjuku", hotel:"2-chōme-19-12 Kabukichō, Residential Stage Higashi-Shinjuku #402, Shinjuku City, Tokyo 160-0021, Japan", transit:{type:"Train",time:"15:05"},
-    act:["Train to hotel, check in","Shinjuku area stroll: Kabukicho entrance, Godzilla Head, Omoide Yokocho","Dinner in Shinjuku"],
-    lunch:"Airplane", dinner:"Uogashi Nihon-Ichi (standing sushi) or Sushi Mon Shinjuku"},
-  {d:"2026-12-25", sleep:"Tokyo / Shinjuku", hotel:null, transit:null,
-    act:["Meiji Shrine","Capybara café — Moffu Tokyo (book ahead, releases 14 days out)","Harajuku for lunch","Shibuya Crossing","Shibuya Sky (book ahead, releases 14 days out)","Dinner in Shibuya","Golden Gai afterward for a drink"],
-    lunch:"Afuri Ramen (Harajuku)", dinner:"Gyukatsu Motomura Shibuya Ten (Shibuya)"},
-  {d:"2026-12-26", sleep:"Tokyo / Shinjuku", hotel:null, transit:null,
-    act:["Morning in Nakameguro: Onibus Coffee, Meguro River, independent clothing boutiques, Daikanyama T-Site","Lunch","Shimokitazawa thrift & vintage crawl: Chicago, Flamingo, 2nd Street, Mode-Off","Ushitora Brewery, Tap and Growler","Dinner"],
-    lunch:"Udon Yamacho (Daikanyama)", dinner:"D-Dragon (Shimokitazawa)"},
-  {d:"2026-12-27", sleep:"Hakone", hotel:"Booking ref 5991525533 — PIN 8444", transit:{type:"Train (Romancecar)",time:null},
-    act:["Shinjuku Gyoen Garden","Travel to Hakone","Stroll Nakamise-dori shopping street","Tenzan Onsen","Yama Riverwalk","Dinner"],
-    lunch:"Depachika Odakyu / Takashimaya (RF1, Kakiyasu)", dinner:"Yubadon Naokichi or Hatsu Hana Hon Ten"},
-  {d:"2026-12-28", sleep:"Hakone", hotel:null, transit:null,
-    act:["Train from Hakone-Yumoto to Chokokunomori Station — Open Air Museum at 9:00 if possible","Gora at 10:30","Cable car to Sounzan at 11:30","Ropeway to Owakudani at 11:45 — walk Owakudani, eat black eggs","Lunch","Pirate Ship cruise, 13:30–14:00","Moto-Hakone: Hakone Shrine, Torii gate, short lakeside walk","Bus to Gora at 3:00pm, check in at 4:00pm","Onsen and dinner"],
-    lunch:"In Togendai", dinner:"Kaiseki in hotel"},
-  {d:"2026-12-29", sleep:"Kyoto", hotel:"Airbnb — address to be shared later", transit:{type:"Train",time:null},
-    act:["Transport: Hakone-Gora → Hakone-Yumoto → Odawara → Kyoto","Lunch, then check in","Kiyomizu-dera","Sannen-zaka & Ninen-zaka","Higashiyama district","Yasaka Shrine","Geisha district — walk Hanamikoji Street"],
-    lunch:"Nishiki Market", dinner:"Itsukichaya - Pontocho or Sushi Kizaemon"},
-  {d:"2026-12-30", sleep:"Kyoto", hotel:null, transit:null,
-    act:["Fushimi Inari Shrine — hike to the summit","Byōdō-in Temple and tea in Uji","Lunch","Afternoon: Gekkeikan Sake Museum, sake tasting street","Fushimi canal area with old warehouses"],
-    lunch:"Kyoto Obanzai Buffet ($) or Daiki Unayoshi ($$$)", dinner:"Hamachan or Tsubononaka"},
-  {d:"2026-12-31", sleep:"Kyoto", hotel:null, transit:null,
-    act:["Bamboo Grove at 8:00am","Tenryū-ji Temple","Monkey Park Iwatayama","Ōkōchi Sansō Villa","Saga Toriimoto Traditional Street","Otagi Nenbutsu-ji Temple","Adashino Nenbutsu-ji Temple","Note: confirm New Year's Eve hours in advance — several sites adjust schedules"],
-    lunch:"Arashiyama Yoshimura or Sasaya Shokudo (or Shoraian tofu, ~$30/person)", dinner:"Masuya Saketen"},
-  {d:"2027-01-01", sleep:"Kyoto", hotel:null, transit:null,
-    act:["Kinkaku-ji","Ryōan-ji Temple","Lunch","Taxi to Ginkaku-ji (Silver Pavilion)","Philosopher's Path","Nanzen-ji Temple (optional)","Note: New Year's Day — expect the heaviest crowds of the trip at shrines (hatsumōde)"],
-    lunch:"Nanohana before taxi, Matsubatei or Miyoneshi Fumiya if after", dinner:"Kichi Kichi Omurice"},
-  {d:"2027-01-02", sleep:"Kyoto", hotel:null, transit:null,
-    act:["Tōdai-ji, arriving 9:00am","Tōdai-ji Nigatsu-dō","Nara Park","Ukimidō Pavilion","Lunch","Kōfuku-ji Temple","Kasuga Taisha Shrine","Naramachi historic district"],
-    lunch:"Maguro Koya or Edogawa Naramachi", dinner:"Gion omakase sushi — Faro or Sushi Hananoi; or Kyoto Yakitori Kinoshita / Giontei Ramen"},
-  {d:"2027-01-03", sleep:"Hiroshima", hotel:"3-chōme-1-1 Ōtemachi, Naka Ward, Hiroshima 730-0051, Japan", transit:{type:"Train",time:null},
-    act:["Check in","Shukkeien Garden","Hiroshima Castle","Lunch","Peace Memorial Park: Atomic Bomb Dome, Peace Memorial Museum, Children's Peace Monument","Dinner and stroll on Hondori Street"],
-    lunch:"Okonomi-mura or Nagataya", dinner:"Nagataya"},
-  {d:"2027-01-04", sleep:"Hiroshima", hotel:null, transit:null,
-    act:["Miyajima: Itsukushima Shrine, floating Torii gate, Five-story pagoda, Omotesando Street","Afternoon: Mt. Misen (ropeway)","Daisho-in Temple","Mitaki-dera Temple (optional)"],
-    lunch:"Anagomeshi Ueno, for anago-meshi", dinner:"Hiroshima tsukemen for dinner"},
-  {d:"2027-01-05", sleep:"Osaka", hotel:"1-11-6 Nipponbashi, Osaka 542-0073, Japan", transit:{type:"Train",time:null},
-    act:["Check in","Lunch at Kuromon Market","Shinsekai, Tsutenkaku","Abeno Harukas rooftop garden (optional)","Isshinji Temple (optional)","Namba Yasaka Jinja","Hozenji Yokocho stroll, Hozenji Temple","Dotonbori, Glico Sign"],
-    lunch:"Kuromon Ichiba Market — kushikatsu at Daruma, doteyaki", dinner:"Chibo Okonomiyaki, or street food in Hozenji Yokocho / Ura-Namba / Sennichimae"},
-  {d:"2027-01-06", sleep:"Osaka", hotel:null, transit:null,
-    act:["Himeji Castle, 8:30–10:30","Kobe for lunch","Nankinmachi, Harborland","Sake-brewery district (Nada)","Whity Umeda underground mall","Umeda Sky Building — viewed from the outside","Nakazakicho for dinner"],
-    lunch:"Kobe Fuji Kobe Beef Steak & Teppanyaki, or Steakland Kobe-kan", dinner:"Street food in Hozenji Yokocho / Ura-Namba / Sennichimae"},
-  {d:"2027-01-07", sleep:"Osaka", hotel:null, transit:null,
-    act:["Osaka Castle","Lunch","Kaiyukan Aquarium (book ahead to skip lines)","Tempozan Harbor Village","mipig café — reservation required"],
-    lunch:"Tokumasa Udon Morinomiya (near the castle), Abura Soba Akebono Osaka Port Branch, or Konpei / Osaka Nikoniko-an", dinner:"Gyukatsu Motomura Namba, or Ichiran Dotonbori South Building"},
-  {d:"2027-01-08", sleep:"Busan", hotel:"Airbnb — address pending", transit:{type:"Flight (Jeju Air)",time:"10:40–12:10"},
-    act:["Check in","Lunch","Pick up Busan Pass","Dongbaekseom lighthouse","APEC House","Peek at Haeundae Beach","Centum City (optional)","Gwangalli Beach at night for dinner"],
-    lunch:"Sojang Gachi, or any option nearby", dinner:"Ttungsamiwa Daesami"},
-  {d:"2027-01-09", sleep:"Busan", hotel:null, transit:null,
-    act:["Gamcheon Culture Village","Songdo Bay Station — Songdo Cable Car (book ahead)","Songdo Suspension Bridge","Jagalchi Fish Market for lunch","Busan Tower & Yongdusan Park","BIFF Square — eat seed hotteok","Diamond Sunset Cruise in the afternoon (book ahead — limited seats)","Drone show at night — 7:00pm and 9:00pm, free"],
-    lunch:"Jagalchi Fish Market", dinner:"Choembeong (sashimi)"},
-  {d:"2027-01-10", sleep:"Busan", hotel:null, transit:null,
-    act:["Haedong Yonggungsa Temple","Songjeong Station","Beach Train westbound to Cheongsapo","Cheongsapo Daritdol Skywalk","Sky Capsule from Cheongsapo to Mipo — book ahead, sells out","Lunch","Busan X the Sky","Haeundae Beach","Haeundae Traditional Market"],
-    lunch:"Haeundae Market", dinner:"Geumsubokguk, or Obanjang BBQ"},
-  {d:"2027-01-11", sleep:"Seoul", hotel:"Orakai Insadong Suites", transit:{type:"Train — bought, details pending",time:null},
-    act:["Gyeongbokgung Palace — Changing of the Guard at Gwanghwamun Gate, 10:00am and 2:00pm","Bukchon Hanok Village","Insadong, Ssamziegil Mall","Jogyesa Temple","Ikseon-dong Hanok Alley for dinner"],
-    lunch:"KOONG — Gaeseong Traditional Dumpling House / Insadong Sujebi", dinner:"Songam Onban"},
-  {d:"2027-01-12", sleep:"Seoul", hotel:null, transit:null,
-    act:["National Museum of Korea","Gwangjang Market for lunch","N Seoul Tower — paid observatory, weather permitting","Myeongdong around 5pm","Myeongdong street-food stalls / night market for dinner"],
-    lunch:"With tour / Gwangjang Market", dinner:"Myeongdong Night Market — hotteok, tteokbokki, gyeran-ppang, odeng"},
-  {d:"2027-01-13", sleep:"Seoul", hotel:null, transit:null,
-    act:["Hongdae, Yeonnam-dong cafés","Gyeongui Line Forest Park","Lunch","War Memorial of Korea","Banpo Bridge","Cheonggyecheon and dinner nearby"],
-    lunch:"Saemaul Restaurant, Hongdae Seogyo Branch", dinner:"Tosokchon Samgyetang"},
-  {d:"2027-01-14", sleep:"Seoul", hotel:null, transit:null,
-    act:["Bongeunsa Temple","Starfield Library","Coex Mall","Gangnam Style statue","Garosu-gil for dinner"],
-    lunch:"Seoraewon (Lotus Flower Noodle House), or Coex Food Court", dinner:"Dongnyeo (Gangnam / Sinsa)"},
-  {d:"2027-01-15", sleep:"Tokyo #2", hotel:"Hotel Sunroute Ginza", transit:{type:"Flight",time:null},
-    act:["Check in","Lunch","Walk to Sensō-ji in the late afternoon","Explore the small back streets","Sumida River sunset walk","Dinner","Sensō-ji again after dinner"],
-    lunch:"Sushi Han Ginza", dinner:"Sakaba Totoya Asakusa"},
-  {d:"2027-01-16", sleep:"Tokyo #2", hotel:null, transit:null,
-    act:["Ueno Park","Tokyo National Museum","Lunch","Yanaka Ginza","Yanaka Cemetery","Akihabara at neon hour","Sega Arcade"],
-    lunch:"Niku no Suzuki, Yakiya, Yanaka Shippoya (street food), or Tayori (sit-down)", dinner:"Kaitenzushi Nemuro Hanamaru, Kitte Marunouchi (Ginza), or Syabu-Yō Atre Akihabara 2"},
-  {d:"2027-01-17", sleep:"Tokyo #2", hotel:null, transit:null,
-    act:["Tsukiji Outer Market — stop by Stand 88","Ginza architecture walk: Louis Vuitton Namiki, Chanel Building, Dior Building (SANAA), Ginza Six rooftop, Wako Clock Tower, San-ai Dream Center, Ginza Place (Nissan Crossing), Mitsukoshi basement, Mikimoto Ginza 2, Hermès Building, Itoya, Tokyo International Forum","Imperial East Gardens","Kagurazaka: Kagurazaka Street, Hyogo Yokocho, back alleys, dinner"],
-    lunch:"Tsukiji Shouro (tamagoyaki) and Kouragumi Tsukiji 2-goten (sushi)", dinner:"Kagurazaka Kado, or Kyorakutei (Kagurazaka)"},
-  {d:"2027-01-18", sleep:"Departure day", hotel:null, transit:{type:"Flight",time:null},
-    act:["teamLab Planets in the morning — book up to 3 months ahead","Odaiba Seaside Park — views of Rainbow Bridge","Unicorn Gundam statue","Lunch","Head to the airport"],
-    lunch:"Toyosu Market — sushi at Daiwa or Dai", dinner:"Airplane"}
-];
+(function(){
+'use strict';
+const T=window.TRIP, DAYS=T.days, N=DAYS.length;
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>Array.from(r.querySelectorAll(s));
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WD=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'], WDL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const MO=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], MOL=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const dateOf=n=>new Date(Date.UTC(2026,11,22+n-1));
+const md=n=>{const d=dateOf(n);return MO[d.getUTCMonth()]+' '+d.getUTCDate()};
+const sd=n=>WD[dateOf(n).getUTCDay()]+' '+md(n);
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
+const stopBy=Object.fromEntries(T.stops.map(s=>[s.id,s]));
+const label=s=>s?(s.name+(s.sub?' · '+s.sub:'')):'';
+const colorOf=id=>(stopBy[id]&&stopBy[id].color)||'#6B7780';
+const mapsUrl=q=>'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(q);
+const who=f=>f.who.map(k=>T.travelers[k]).join(', ');
+const clampI=i=>Math.max(0,Math.min(N-1,i));
+T.stops.forEach(s=>{
+  const ds=DAYS.filter(d=>d.at===s.id).map(d=>d.n);
+  s.first=ds[0]; s.last=ds[ds.length-1];
+  s.nights=T.stays.filter(x=>x.stop===s.id).reduce((a,x)=>a+x.nights,0);
+});
 
-/* ---------- App logic ---------- */
-const WEEKDAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
-const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
-function parseLocalDate(iso){
-  const [y,m,d] = iso.split("-").map(Number);
-  return new Date(y, m-1, d);
-}
-function todayDateString(){
-  const t = new Date();
-  return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;
-}
-function findTodayIndex(){
-  const todayStr = todayDateString();
-  const idx = TRIP.findIndex(day => day.d === todayStr);
-  return idx; // -1 if trip hasn't started / already ended
-}
-
-let currentIndex = 0;
-
-function loadInitialIndex(){
-  const todayIdx = findTodayIndex();
-  const savedDate = localStorage.getItem('jk_trip_lastOpenedDate');
-  const savedIndex = localStorage.getItem('jk_trip_lastIndex');
-  const deviceToday = todayDateString();
-
-  if (todayIdx !== -1) {
-    if (savedDate === deviceToday && savedIndex !== null) {
-      // Already opened the app today — respect manual navigation within the same day
-      return parseInt(savedIndex, 10);
+/* splitting an activity sentence into items, ignoring commas inside brackets */
+function splitTop(str){
+  const out=[]; let depth=0, cur='';
+  const push=()=>{const t=cur.trim().replace(/\.$/,''); if(t) out.push(cap(t)); cur='';};
+  for(let i=0;i<str.length;i++){
+    const c=str[i];
+    if(c==='(') depth++; else if(c===')') depth=Math.max(0,depth-1);
+    if(depth===0){
+      if(c===','||c==='→'){push();continue;}
+      if(c==='.'&&str[i+1]===' '&&/[A-Z]/.test(str[i+2]||'')){push();i++;continue;}
     }
-    // New calendar day since last open — snap to today's card
-    return todayIdx;
+    cur+=c;
   }
-  // Trip not currently active (before or after) — use last saved position, or start at day 1
-  if (savedIndex !== null) return parseInt(savedIndex, 10);
-  return 0;
+  push(); return out;
+}
+const summary=d=>splitTop(d.act).slice(0,3).join(' · ');
+
+/* today */
+function todayInfo(){
+  const now=new Date();
+  const ymd=tz=>new Intl.DateTimeFormat('en-CA',{timeZone:tz,year:'numeric',month:'2-digit',day:'2-digit'}).format(now);
+  const idx=s=>Math.round((Date.UTC(+s.slice(0,4),+s.slice(5,7)-1,+s.slice(8,10))-Date.UTC(2026,11,22))/864e5)+1;
+  const jp=idx(ymd('Asia/Tokyo')), la=idx(ymd('America/Los_Angeles'));
+  const n=jp>=3?jp:la;
+  return {n, phase:n<1?'before':(n>N?'after':'during')};
+}
+const TI=todayInfo();
+function loadDone(){try{return new Set(JSON.parse(localStorage.getItem('trip_done')||'[]'))}catch(e){return new Set()}}
+function saveDone(){try{localStorage.setItem('trip_done',JSON.stringify([...state.done]))}catch(e){}}
+const state={tab:'map',day:clampI(TI.n-1),group:'all',secrets:null,done:loadDone(),playing:false,timer:null};
+
+/* status pills and locked chips */
+const STATUS={booked:['Booked','ok'],paid:['Paid','ok'],ticket:['Ticket on file','ok'],unpaid:['Unpaid','warn'],tobook:['To book','warn'],pending:['Awaiting reply','warn'],calendar:['On calendar','info'],walkin:['No reservation needed','muted'],unknown:['Status not noted','muted'],unreserved:['Non-reserved','muted']};
+const pill=s=>{const x=STATUS[s]||STATUS.unknown;return `<span class="st ${x[1]}">${x[0]}</span>`};
+function secretChip(id){
+  const m=T.secrets[id]; if(!m) return '';
+  if(state.secrets&&state.secrets[id]){
+    const v=state.secrets[id];
+    return m.type==='url'
+      ?`<a class="chip open" href="${esc(v)}" target="_blank" rel="noopener">${esc(m.label)}: open</a>`
+      :`<span class="chip open"><span class="k">${esc(m.label)}</span> <b>${esc(v)}</b></span>`;
+  }
+  return `<button class="chip" data-unlock="1" type="button">🔒 ${esc(m.label)}</button>`;
 }
 
-function saveIndex(idx){
-  localStorage.setItem('jk_trip_lastIndex', String(idx));
-  localStorage.setItem('jk_trip_lastOpenedDate', todayDateString());
+/* ---------- header ---------- */
+function renderHeader(){
+  $('#ttl').textContent=T.title+', '+T.subtitle;
+  const seen=new Set(), items=[];
+  T.stops.forEach(s=>{ if(s.map===false||seen.has(s.name)) return; seen.add(s.name); items.push(`<span><i style="background:${s.color}"></i>${esc(s.name)}<span class="nat">${esc(s.native||'')}</span></span>`); });
+  $('#legend').innerHTML=items.join('');
+  $('#foot').innerHTML=`Built from the trip plan (${esc(T.built)}). Pin positions © OpenStreetMap contributors. Saved for offline use after the first visit. Booking numbers stay locked until you unlock them.`;
+  renderLockBtn(); tick();
+}
+function renderLockBtn(){ $('#lockbtn').innerHTML=state.secrets?'🔓 Lock':'🔒 Unlock details'; }
+function tick(){
+  const now=new Date();
+  const t=new Intl.DateTimeFormat('en-US',{hour:'numeric',minute:'2-digit',timeZone:'Asia/Tokyo'}).format(now);
+  const dd=new Intl.DateTimeFormat('en-US',{weekday:'short',month:'short',day:'numeric',timeZone:'Asia/Tokyo'}).format(now);
+  $('#clock').innerHTML=`<span>${esc(t)}</span><small>Japan &amp; Korea · ${esc(dd)}</small>`;
+  const ti=todayInfo(); let s;
+  if(ti.phase==='before'){const k=1-ti.n; s=k===1?'Trip starts tomorrow':`Trip starts in ${k} days`;}
+  else if(ti.phase==='during') s=`Day ${ti.n} of ${N}`;
+  else s='Trip complete';
+  $('#status').textContent=s;
 }
 
-function render(){
-  const day = TRIP[currentIndex];
-  const date = parseLocalDate(day.d);
-  const todayIdx = findTodayIndex();
-  const isToday = currentIndex === todayIdx;
-
-  document.getElementById('stubDayNum').textContent = currentIndex + 1;
-  document.getElementById('stubWeekday').textContent = WEEKDAYS[date.getDay()];
-  document.getElementById('stubDate').textContent = `${MONTHS[date.getMonth()]} ${date.getDate()}`;
-  document.getElementById('todayBadge').style.display = isToday ? 'inline-block' : 'none';
-
-  document.getElementById('cityName').textContent = day.sleep;
-
-  document.getElementById('progressLabel').textContent = `DAY ${currentIndex+1}/${TRIP.length}`;
-  document.getElementById('progressFill').style.width = `${((currentIndex+1)/TRIP.length)*100}%`;
-
-  // Tags
-  const tagRow = document.getElementById('tagRow');
-  tagRow.innerHTML = '';
-  if (day.transit){
-    const t = document.createElement('span');
-    t.className = 'tag transit';
-    t.textContent = day.transit.time ? `${day.transit.type} · ${day.transit.time}` : day.transit.type;
-    tagRow.appendChild(t);
-  }
-  if (day.hotel){
-    const c = document.createElement('span');
-    c.className = 'tag checkin';
-    c.textContent = 'New check-in tonight';
-    tagRow.appendChild(c);
-  }
-
-  // Hotel block
-  const hotelBlock = document.getElementById('hotelBlock');
-  if (day.hotel){
-    hotelBlock.style.display = 'block';
-    document.getElementById('hotelText').textContent = day.hotel;
-  } else {
-    hotelBlock.style.display = 'none';
-  }
-
-  // Activities
-  const list = document.getElementById('activityList');
-  list.innerHTML = '';
-  day.act.forEach(item => {
-    const li = document.createElement('li');
-    li.textContent = item;
-    list.appendChild(li);
+/* ---------- map tab ---------- */
+let map=null, mk={}, active=null;
+const GROUPS=[['all','Whole route'],['tokyo','Tokyo'],['hakone','Hakone'],['kansai','Kansai and Hiroshima'],['korea','Korea']];
+function initMap(){
+  const box=$('#map');
+  if(!window.L){box.innerHTML='<div class="nomap"><b>The map needs an internet connection.</b><br>The stop list and the day pages still work offline.</div>';return;}
+  map=L.map(box,{scrollWheelZoom:false}).setView([36,134],5);
+  L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png',{maxZoom:18,subdomains:'abcd',attribution:'© OpenStreetMap contributors © CARTO'}).addTo(map);
+  const pts=T.stops.filter(s=>s.map!==false);
+  pts.forEach(s=>{
+    const icon=L.divIcon({className:'pin '+s.id,html:`<span class="dot" style="background:${s.color}"></span><span class="lab">${esc(s.name)}${s.sub?`<small>${esc(s.sub)}</small>`:''}</span>`,iconSize:[0,0]});
+    mk[s.id]=L.marker([s.lat,s.lon],{icon}).addTo(map).on('click',()=>selectStop(s.id));
   });
-
-  // Meals
-  document.getElementById('lunchText').textContent = day.lunch || '—';
-  document.getElementById('dinnerText').textContent = day.dinner || '—';
-
-  // Nav buttons
-  document.getElementById('prevBtn').disabled = currentIndex === 0;
-  document.getElementById('nextBtn').disabled = currentIndex === TRIP.length - 1;
-
-  const todayBtn = document.getElementById('todayBtn');
-  if (todayIdx === -1){
-    todayBtn.textContent = 'Trip not active today';
-    todayBtn.classList.remove('on-today');
-  } else if (isToday){
-    todayBtn.textContent = "You're viewing today";
-    todayBtn.classList.add('on-today');
-  } else {
-    todayBtn.textContent = 'Jump to Today';
-    todayBtn.classList.remove('on-today');
+  for(let i=1;i<pts.length;i++){
+    const a=pts[i-1],b=pts[i];
+    const fly=(a.id==='osaka'&&b.id==='busan')||(a.id==='seoul'&&b.id==='tokyo2');
+    L.polyline([[a.lat,a.lon],[b.lat,b.lon]],{color:b.color,weight:4,opacity:.85,dashArray:fly?'2 10':null,lineCap:'round'}).addTo(map);
   }
+  map.on('zoomend',()=>map.getContainer().classList.toggle('zfar',map.getZoom()<8));
+  map.getContainer().classList.toggle('zfar',true);
+  fit('all');
+}
+function fit(g){
+  state.group=g; $$('#chips .chipb').forEach(b=>b.classList.toggle('on',b.dataset.group===g));
+  if(!map) return;
+  const pts=T.stops.filter(s=>s.map!==false&&(g==='all'||s.group===g));
+  if(pts.length===1) map.setView([pts[0].lat,pts[0].lon],11);
+  else map.fitBounds(pts.map(s=>[s.lat,s.lon]),{padding:[50,50],maxZoom:11});
+}
+function selectStop(id){
+  const s=stopBy[id]; if(!s||!s.first) return;
+  state.day=clampI(s.first-1); renderMapDay();
+  if(map&&s.map!==false) map.setView([s.lat,s.lon],9);
+}
+function renderChips(){
+  $('#chips').innerHTML=GROUPS.map(([k,l])=>`<button class="chipb ${state.group===k?'on':''}" data-group="${k}" type="button">${l}</button>`).join('');
+}
+function renderMapDay(){
+  const d=DAYS[state.day], n=d.n, dt=dateOf(n), at=stopBy[d.at], c=colorOf(d.stay==='air'?d.at:d.stay);
+  $('#daycard').innerHTML=`<div class="daycard" style="--c:${c}">
+    <div class="big"><span class="num">${dt.getUTCDate()}</span><span class="wd">${WDL[dt.getUTCDay()]}<br>${MOL[dt.getUTCMonth()]}</span></div>
+    <div class="city" style="color:${c}"><span class="nat">${esc((at&&at.native)||'')}</span> ${esc(at&&at.map!==false?label(at):(at?at.name:''))}</div>
+    <h3 class="serif">${esc(d.title)}</h3><p>${esc(summary(d))}</p>
+    <button class="dark" data-day="${n}" type="button">Open the full day</button></div>`;
+  $('#slider').value=state.day;
+  $('#s0').textContent=md(1); $('#s1').textContent=md(Math.ceil(N/2)); $('#s2').textContent=md(N);
+  $$('#stoplist .stopcard').forEach(b=>b.classList.toggle('on',b.dataset.stop===d.at));
+  if(active&&mk[active]) mk[active].getElement()&&mk[active].getElement().classList.remove('active');
+  active=null;
+  if(mk[d.at]){const el=mk[d.at].getElement(); if(el){el.classList.add('active'); active=d.at;}}
+}
+function renderStopList(){
+  $('#stoplist').innerHTML=T.stops.filter(s=>s.id!=='air'&&s.first).map(s=>{
+    const names=T.stays.filter(x=>x.stop===s.id).map(x=>x.name).join(', then ');
+    return `<button class="stopcard" data-stop="${s.id}" type="button"><i style="background:${s.color}"></i><span class="m"><b>${esc(s.name)}</b>${s.sub?` <small>${esc(s.sub)}</small>`:''}<span class="nat">${esc(s.native||'')}</span><br><small>${esc(names)}</small></span><span class="r">${md(s.first)} to ${md(s.last)}<br>${s.nights} night${s.nights===1?'':'s'}</span></button>`;
+  }).join('');
+}
+function togglePlay(){
+  if(state.playing){stopPlay();return;}
+  state.playing=true; $('#play').textContent='❚❚ Pause';
+  if(state.day>=N-1) state.day=0;
+  state.timer=setInterval(()=>{ if(state.day>=N-1){stopPlay();return;} state.day++; renderMapDay(); },1100);
+}
+function stopPlay(){state.playing=false; clearInterval(state.timer); $('#play').textContent='▶ Play the trip';}
 
-  saveIndex(currentIndex);
+/* ---------- calendar ---------- */
+function renderCalendar(){
+  const months=[[2026,11,20,31],[2027,0,1,24]];
+  let h=`<h2 class="serif ph">Calendar</h2><p class="sub">Pick a day for the full plan. The coloured edge shows where you sleep.</p>`;
+  months.forEach(([y,m,from,to])=>{
+    h+=`<h2 class="serif mh">${MOL[m]} ${y}</h2><div class="dows">${WD.map(w=>`<span>${w}</span>`).join('')}</div><div class="cg">`;
+    const lead=new Date(Date.UTC(y,m,from)).getUTCDay();
+    for(let k=0;k<lead;k++) h+='<span class="cell blank"></span>';
+    for(let d=from;d<=to;d++){
+      const n=Math.round((Date.UTC(y,m,d)-Date.UTC(2026,11,22))/864e5)+1;
+      if(n<1||n>N){h+=`<span class="cell off"><b>${d}</b></span>`;continue;}
+      const dd=DAYS[n-1], c=colorOf(dd.stay);
+      const open=T.todos.filter(t=>t.day===n&&!state.done.has(t.id)).length;
+      h+=`<button class="cell ${TI.phase==='during'&&TI.n===n?'today':''}" data-day="${n}" style="--c:${c}" type="button"><b>${d}</b><span class="dw">${WD[dateOf(n).getUTCDay()]}</span><span class="ct">${esc(dd.title)}</span>${open?`<span class="bd">${open}</span>`:''}</button>`;
+    }
+    h+='</div>';
+  });
+  h+=`<p class="note">A dashed badge shows how many things are still to do that day.</p>`;
+  $('#tab-calendar').innerHTML=h;
 }
 
-document.getElementById('prevBtn').addEventListener('click', () => {
-  if (currentIndex > 0){ currentIndex--; render(); }
-});
-document.getElementById('nextBtn').addEventListener('click', () => {
-  if (currentIndex < TRIP.length - 1){ currentIndex++; render(); }
-});
-document.getElementById('todayBtn').addEventListener('click', () => {
-  const idx = findTodayIndex();
-  if (idx !== -1){ currentIndex = idx; render(); }
-});
+/* ---------- stays ---------- */
+function renderStays(){
+  const total=T.stays.reduce((a,s)=>a+s.nights,0);
+  let h=`<h2 class="serif ph">Where you’re staying</h2><p class="sub">${T.stays.length} bookings, ${total} nights on the ground, plus two nights in the air.</p><div class="staygrid">`;
+  T.stays.forEach(s=>{
+    const c=colorOf(s.stop), q=s.mapsQ||s.address, stop=stopBy[s.stop];
+    const days=[]; for(let k=0;k<s.nights;k++) days.push(s.firstDay+k);
+    h+=`<div class="stay" style="--c:${c}"><h3 class="serif">${esc(s.name)}</h3>
+      <div class="meta">${esc(label(stop))}${stop.native?' '+esc(stop.native):''} · ${md(s.firstDay)} to ${md(s.firstDay+s.nights)} · ${s.nights} night${s.nights===1?'':'s'}${s.who?' · '+esc(s.who):''}</div>
+      ${s.nameMissing?'<div style="margin-bottom:8px"><span class="st muted">Hotel name not in your notes</span></div>':''}
+      <p class="addr">${s.address?esc(s.address):'<span style="color:var(--mut)">Address not in your notes</span>'}${s.checkIn?`<br>Check-in after ${esc(s.checkIn)}`:''}${s.note?`<br>${esc(s.note)}`:''}</p>
+      ${q?`<a class="btn blue" target="_blank" rel="noopener" href="${mapsUrl(q)}">Open in Maps</a>`:''}
+      <div class="datechips">${days.map(n=>`<button class="datechip" data-day="${n}" type="button">${md(n)}</button>`).join('')}</div></div>`;
+  });
+  h+='</div>';
+  $('#tab-stays').innerHTML=h;
+}
 
-currentIndex = loadInitialIndex();
-render();
+/* ---------- transport ---------- */
+function flightRow(f){
+  const seats=Object.entries(f.seats||{}).map(([k,v])=>`${T.travelers[k]} ${v}`).join(', ');
+  return `<div class="row"><button class="dlink" data-day="${f.depDay}" type="button">${sd(f.depDay)}</button><div class="rb">
+    <div class="rt serif">${esc(f.no)}: ${esc(f.from)} to ${esc(f.to)}</div>
+    <div class="rd">${esc(f.airline)} · departs ${f.dep}, arrives ${f.arr}${f.arrDay!==f.depDay?' (next day)':''}${f.note?' · '+esc(f.note):''}</div>
+    <div class="rd">${esc(who(f))} · ${seats?'Seats: '+esc(seats):'Seat not noted'} · cabin bag ${f.cabin} kg, checked ${f.checked} kg</div>
+    <div>${secretChip(f.secret)}</div></div><span class="st ok">Booked</span></div>`;
+}
+function renderTransport(){
+  let h=`<h2 class="serif ph">Flights, trains and bookings</h2><p class="sub">Tap a date to open that day. Locked chips open with your passphrase.</p>`;
+  h+=`<h3 class="serif sec">Flights</h3><div class="rows">${T.flights.slice().sort((a,b)=>a.depDay-b.depDay).map(flightRow).join('')}</div>`;
+  h+=`<h3 class="serif sec">Trains and transfers</h3><div class="rows">${T.trains.map(t=>`<div class="row"><button class="dlink" data-day="${t.day}" type="button">${sd(t.day)}</button><div class="rb"><div class="rt serif">${esc(t.title)}</div>${t.time?`<div class="rd">${esc(t.time)}</div>`:''}</div>${pill(t.status)}</div>`).join('')}</div>`;
+  h+=`<h3 class="serif sec">Reservations and tickets</h3><div class="rows">${T.bookings.map(b=>`<div class="row"><button class="dlink" data-day="${b.day}" type="button">${sd(b.day)}</button><div class="rb"><div class="rt serif">${esc(b.title)}</div><div class="rd">${cap(b.kind)}${b.time?' · '+esc(b.time):''}${b.note?' · '+esc(b.note):''}</div>${b.secret?`<div>${secretChip(b.secret)}</div>`:''}</div>${pill(b.status)}</div>`).join('')}</div>`;
+  $('#tab-transport').innerHTML=h;
+}
+
+/* ---------- to-do ---------- */
+function todoRow(t,done,auto){
+  return `<div class="todo ${done?'done':''} ${auto?'auto':''}"><button class="tick" ${auto?'disabled':`data-todo="${t.id}"`} type="button" aria-label="${done?'Mark not done':'Mark done'}">${done?'✓':''}</button><div class="tb"><div class="tt">${esc(t.text)} ${t.flag?'<span class="st warn">Check</span>':''}</div>${t.detail?`<div class="td">${esc(t.detail)}</div>`:''}${t.day?`<button class="datechip" data-day="${t.day}" type="button">${sd(t.day)}</button>`:''}</div></div>`;
+}
+function renderTodo(){
+  const open=T.todos.filter(t=>!state.done.has(t.id)), done=T.todos.filter(t=>state.done.has(t.id));
+  const auto=T.bookings.filter(b=>['booked','paid','ticket'].includes(b.status)).map(b=>({text:`${b.title}${b.time?' ('+b.time+')':''}`,detail:b.note||'',day:b.day}));
+  $('#tab-todo').innerHTML=`<h2 class="serif ph">What’s left to do</h2><p class="sub">Taken from your trip plan. “Check” marks things spotted while building this page. Ticking an item is saved on this device only.</p>
+   <div class="todogrid"><div><h3 class="serif sec" style="margin-top:0">Still open (${open.length})</h3><div class="rows">${open.map(t=>todoRow(t,false,false)).join('')||'<p class="sub">Nothing left. Nice.</p>'}</div></div>
+   <div><h3 class="serif sec" style="margin-top:0">Done</h3><div class="rows">${done.map(t=>todoRow(t,true,false)).join('')}${auto.map(t=>todoRow(t,true,true)).join('')}</div></div></div>`;
+}
+
+/* ---------- day drawer ---------- */
+function mealBlock(kind,d){
+  const text=kind==='lunch'?d.lunch:d.dinner, q=(kind==='lunch'?d.lm:d.dm)||[];
+  const b=T.bookings.find(x=>x.day===d.n&&x.kind===kind);
+  return `<div class="meal"><div class="ml">${kind==='lunch'?'Lunch':'Dinner'}</div><div class="mt">${esc(text)}</div>${b?pill(b.status):''}${q.length?`<div class="maps">${q.map(x=>`<a class="mlink" target="_blank" rel="noopener" href="${mapsUrl(x)}">📍 ${esc(x)}</a>`).join('')}</div>`:''}</div>`;
+}
+function drawerHTML(i){
+  const d=DAYS[i], n=d.n, dt=dateOf(n), at=stopBy[d.at], prev=DAYS[i-1];
+  const c=colorOf(d.stay==='air'?d.at:d.stay);
+  const moving=(prev&&prev.at!==d.at&&at&&at.map!==false)?`Moving: ${esc(stopBy[prev.at].name)} to ${esc(label(at))}`:'';
+  const checkin=T.stays.find(s=>s.firstDay===n);
+  const sleeping=T.stays.find(s=>n>=s.firstDay&&n<s.firstDay+s.nights);
+  let h=`<div class="dtop"><div class="l"><button class="rnd" data-nav="-1" type="button" aria-label="Previous day" ${i===0?'disabled':''}>‹</button><button class="rnd" data-nav="1" type="button" aria-label="Next day" ${i===N-1?'disabled':''}>›</button></div><button class="rnd" data-close="1" type="button" aria-label="Close">✕</button></div>
+  <div class="dhead"><span class="num">${dt.getUTCDate()}</span><span class="wd">${WDL[dt.getUTCDay()]}<br>${MOL[dt.getUTCMonth()]} ${dt.getUTCFullYear()}</span></div>
+  <div class="dcity" style="color:${c}">${esc((at&&at.native)||'')} ${esc(at&&at.map!==false?label(at):(at?at.name:''))}<span class="mv">${moving}</span></div>
+  <h2 class="dtitle serif">${esc(d.title)}</h2>`;
+  if(checkin){
+    const q=checkin.mapsQ||checkin.address;
+    h+=`<div class="staybox" style="--c:${c}"><div class="sbn">${esc(checkin.name)}${checkin.nameMissing?' <span class="st muted">name not in your notes</span>':''}</div><div class="sbd">${checkin.checkIn?'Check-in after '+esc(checkin.checkIn)+' · ':''}${checkin.address?esc(checkin.address):'Address not in your notes'}</div>${q?`<a class="btn blue" target="_blank" rel="noopener" href="${mapsUrl(q)}">Open in Maps</a>`:''}</div>`;
+  } else if(sleeping){
+    h+=`<div class="sleepline">Sleeping at ${esc(sleeping.name)}</div>`;
+  } else if(d.stay==='air'){
+    h+=`<div class="sleepline">Sleeping on the plane</div>`;
+  }
+  const legs=[];
+  T.flights.forEach(f=>{
+    if(f.depDay===n) legs.push({t:f.dep,x:`Depart ${f.from}`,s:`${f.no} to ${f.to} · ${who(f)}`});
+    if(f.arrDay===n&&f.arrDay!==f.depDay) legs.push({t:f.arr,x:`Arrive ${f.to}`,s:`${f.no} from ${f.from} · ${who(f)}`});
+    if(f.arrDay===n&&f.arrDay===f.depDay) legs.push({t:f.arr,x:`Arrive ${f.to}`,s:`${f.no} · ${who(f)}${f.note?' · '+f.note:''}`});
+  });
+  T.trains.filter(t=>t.day===n).forEach(t=>legs.push({t:t.time,x:t.title,s:t.status==='unknown'?'Booking status not in your notes':'Non-reserved'}));
+  if(legs.length) h+=`<div class="dsec"><h4>Getting there</h4><ul class="tl">${legs.map(l=>`<li class="leg"><div class="t">${esc(l.t)} ${esc(l.x)}</div><div class="s">${esc(l.s)}</div></li>`).join('')}</ul></div>`;
+  h+=`<div class="dsec"><h4>The day</h4><ul class="tl">${splitTop(d.act).map(x=>`<li><div class="t">${esc(x)}</div></li>`).join('')}</ul></div>`;
+  h+=`<div class="dsec"><h4>Meals</h4><div class="meals">${mealBlock('lunch',d)}${mealBlock('dinner',d)}</div></div>`;
+  if(d.note) h+=`<div class="dsec"><div class="noteb">${esc(d.note)}</div></div>`;
+  const tk=T.bookings.filter(b=>b.day===n&&b.kind==='ticket');
+  if(tk.length) h+=`<div class="dsec"><h4>Tickets</h4>${tk.map(b=>`<div class="tkt"><div class="tn">${esc(b.title)}</div><div class="ts">${b.time?esc(b.time)+' · ':''}${esc(b.note||'')}</div>${pill(b.status)}${b.secret?`<div>${secretChip(b.secret)}</div>`:''}</div>`).join('')}</div>`;
+  const open=T.todos.filter(t=>t.day===n&&!state.done.has(t.id));
+  if(open.length) h+=`<div class="dsec"><h4>Still to do</h4><div class="rows">${open.map(t=>todoRow(Object.assign({},t,{day:null}),false,false)).join('')}</div></div>`;
+  return h;
+}
+function openDay(i){
+  state.day=clampI(i); stopPlay();
+  const dr=$('#drawer'); dr.innerHTML=drawerHTML(state.day); dr.scrollTop=0;
+  dr.classList.add('open'); dr.setAttribute('aria-hidden','false'); $('#scrim').classList.add('on'); document.body.classList.add('lock');
+  renderMapDay();
+}
+function closeDrawer(){ $('#drawer').classList.remove('open'); $('#drawer').setAttribute('aria-hidden','true'); $('#scrim').classList.remove('on'); document.body.classList.remove('lock'); }
+function refreshDrawer(){ if($('#drawer').classList.contains('open')){const t=$('#drawer').scrollTop; $('#drawer').innerHTML=drawerHTML(state.day); $('#drawer').scrollTop=t;} }
+
+/* ---------- tabs ---------- */
+function showTab(t){
+  state.tab=t;
+  $$('#tabs button').forEach(b=>b.classList.toggle('on',b.dataset.tab===t));
+  $$('.panel').forEach(p=>p.classList.toggle('on',p.id==='tab-'+t));
+  if(t==='map'&&map) setTimeout(()=>map.invalidateSize(),50);
+  try{history.replaceState(null,'','#'+t)}catch(e){}
+  window.scrollTo(0,0);
+}
+function renderAll(){ renderChips(); renderStopList(); renderMapDay(); renderCalendar(); renderStays(); renderTransport(); renderTodo(); refreshDrawer(); renderLockBtn(); }
+
+/* ---------- locked details ---------- */
+const b64e=u=>btoa(String.fromCharCode.apply(null,new Uint8Array(u)));
+const b64d=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function getBlob(){
+  const r=await fetch('secrets.enc.json',{cache:'no-store'});
+  if(!r.ok) throw new Error('nofile');
+  return r.json();
+}
+async function deriveKey(pass,salt,iter,extractable){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'},base,{name:'AES-GCM',length:256},extractable,['decrypt']);
+}
+async function decryptWith(key,blob){
+  const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(blob.iv)},key,b64d(blob.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function unlock(pass,keep){
+  const blob=await getBlob();
+  const key=await deriveKey(pass,b64d(blob.salt),blob.iter,!!keep);
+  state.secrets=await decryptWith(key,blob);
+  if(keep){
+    try{ const raw=await crypto.subtle.exportKey('raw',key); localStorage.setItem('trip_key',b64e(raw)); localStorage.setItem('trip_salt',blob.salt); }catch(e){}
+  }
+}
+function lockNow(){ state.secrets=null; try{localStorage.removeItem('trip_key');localStorage.removeItem('trip_salt');}catch(e){} renderAll(); }
+async function autoUnlock(){
+  try{
+    const k=localStorage.getItem('trip_key'), s=localStorage.getItem('trip_salt'); if(!k) return;
+    const blob=await getBlob();
+    if(blob.salt!==s){ localStorage.removeItem('trip_key'); localStorage.removeItem('trip_salt'); return; }
+    const key=await crypto.subtle.importKey('raw',b64d(k),{name:'AES-GCM'},false,['decrypt']);
+    state.secrets=await decryptWith(key,blob); renderAll();
+  }catch(e){}
+}
+function openModal(){ $('#merr').textContent=''; $('#pass').value=''; $('#modal').hidden=false; setTimeout(()=>$('#pass').focus(),30); }
+function closeModal(){ $('#modal').hidden=true; }
+async function submitModal(){
+  const p=$('#pass').value; if(!p){ $('#merr').textContent='Type your passphrase first.'; return; }
+  $('#merr').textContent='Unlocking…';
+  try{ await unlock(p,$('#keep').checked); closeModal(); renderAll(); }
+  catch(e){ $('#merr').textContent=(e&&e.message==='nofile')?'No locked details have been added to this site yet.':(window.crypto&&crypto.subtle?'That passphrase did not work.':'Unlocking needs a secure (https) page.'); }
+}
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('[data-day],[data-unlock],[data-tab],[data-stop],[data-todo],[data-close],[data-nav],[data-group]');
+  if(!t) return;
+  if(t.dataset.close){closeDrawer();return;}
+  if(t.dataset.nav){ if(!t.disabled){ openDay(state.day+(+t.dataset.nav)); } return; }
+  if(t.dataset.day){ openDay(+t.dataset.day-1); return; }
+  if(t.dataset.unlock){ openModal(); return; }
+  if(t.dataset.tab){ showTab(t.dataset.tab); return; }
+  if(t.dataset.stop){ selectStop(t.dataset.stop); return; }
+  if(t.dataset.group){ fit(t.dataset.group); return; }
+  if(t.dataset.todo){ const id=t.dataset.todo; if(state.done.has(id)) state.done.delete(id); else state.done.add(id); saveDone(); renderAll(); return; }
+});
+$('#lockbtn').addEventListener('click',()=>{ if(state.secrets) lockNow(); else openModal(); });
+$('#mcancel').addEventListener('click',closeModal);
+$('#mgo').addEventListener('click',submitModal);
+$('#pass').addEventListener('keydown',e=>{ if(e.key==='Enter') submitModal(); });
+$('#play').addEventListener('click',togglePlay);
+$('#slider').addEventListener('input',e=>{ state.day=+e.target.value; renderMapDay(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'){ closeModal(); closeDrawer(); } });
+
+/* ---------- start ---------- */
+renderHeader(); renderAll(); initMap(); renderMapDay();
+const h0=(location.hash||'').slice(1); if(['map','calendar','stays','transport','todo'].includes(h0)) showTab(h0);
+setInterval(tick,30000);
+autoUnlock();
+if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+})();
 </script>
 </body>
 </html>
